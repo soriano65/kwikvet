@@ -984,6 +984,14 @@ wow-image.bgImage img,.bgImage img{width:100%!important;height:100%!important;ob
     menu.addEventListener('click',function(e){if(e.target.closest('#overlay-MENU_AS_CONTAINER')||e.target.closest('[aria-label*="close" i]')||e.target.closest('a')){menu.classList.remove('kv-open');}});}
   var qa=document.getElementById('QUICK_ACTION_BAR');
   if(qa){var qb=qa.querySelector('button');if(qb)qb.addEventListener('click',function(){qa.classList.toggle('kv-qa-open');});}
+
+  function kvNotify(message,good){
+    var box=document.getElementById('kv-submission-feedback');
+    if(!box){box=document.createElement('div');box.id='kv-submission-feedback';box.setAttribute('role','status');box.setAttribute('aria-live','polite');document.body.appendChild(box);}
+    box.textContent=message;
+    box.style.cssText='position:fixed!important;left:50%!important;transform:translateX(-50%)!important;bottom:24px!important;top:auto!important;z-index:2147483647!important;display:block!important;visibility:visible!important;opacity:1!important;box-sizing:border-box!important;width:calc(100% - 24px)!important;max-width:520px!important;padding:18px 16px!important;background:'+(good?'#9B1554':'#862c35')+'!important;color:#fff!important;border:2px solid #fff!important;border-radius:6px!important;box-shadow:0 5px 22px rgba(0,0,0,.35)!important;font:700 15px/1.45 Raleway,Arial,sans-serif!important;text-align:center!important;white-space:normal!important;';
+    clearTimeout(window.kvFeedbackTimer);window.kvFeedbackTimer=setTimeout(function(){box.style.display='none';},10000);
+  }
   var KEY='8bd69f5e-5bfe-48dd-a6f3-789e81e91fce';
   document.querySelectorAll('form').forEach(function(form){
     var b=form.querySelector('button'); if(b&&!b.getAttribute('type'))b.setAttribute('type','submit');
@@ -998,8 +1006,8 @@ wow-image.bgImage img,.bgImage img{width:100%!important;height:100%!important;ob
       if(!ok)return;
       var m=form.querySelector('.kv-form-msg'); if(!m){m=document.createElement('div');m.className='kv-form-msg';m.setAttribute('aria-live','polite');(b&&b.parentElement||form).appendChild(m);}
       if(b)b.disabled=true;
-      fetch('https://api.web3forms.com/submit',{method:'POST',body:fd}).then(function(r){return r.json()}).then(function(j){m.textContent=j.success?'Thanks for submitting!':'Sorry, something went wrong. Please email contact@kwikvet.com.';if(j.success)form.reset();})
-        .catch(function(){m.textContent='Sorry, something went wrong. Please email contact@kwikvet.com.';}).finally(function(){if(b)b.disabled=false;});});
+      fetch('https://api.web3forms.com/submit',{method:'POST',body:fd}).then(function(r){return r.json()}).then(function(j){if(j.success){m.textContent='Thank you! Your message has been sent successfully.';form.reset();kvNotify('Thank you! Your message has been sent successfully.',true);}else{m.textContent='Sorry, something went wrong. Please email contact@kwikvet.com.';kvNotify(m.textContent,false);}})
+        .catch(function(){m.textContent='Sorry, something went wrong. Please email contact@kwikvet.com.';kvNotify(m.textContent,false);}).finally(function(){if(b)b.disabled=false;});});
   });
 })();
 </script></body></html>
